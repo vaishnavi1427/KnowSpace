@@ -1,0 +1,110 @@
+
+{% extends "base.html" %}
+
+{% block title %}Knowledge Gaps | KnowSpace{% endblock %}
+{% block page_heading %}Knowledge Gap Detector{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>Discover What's Missing</h2>
+    <p>Find topics that need more resources and identify gaps in your learning structure.</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Detected Knowledge Gaps</h3>
+            <p>{{ gaps|length }} potential gaps identified in your knowledge library.</p>
+        </div>
+    </div>
+
+    {% if gaps %}
+        <div class="resource-grid">
+            {% for gap in gaps %}
+                <div class="resource-card">
+                    <span class="status-badge learning">{{ gap.type }}</span>
+                    <h3>{{ gap.topic }}</h3>
+                    <p>{{ gap.reason }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No structural gaps detected</h3>
+            <p>Your topics currently have no detected empty or isolated areas.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Concept Bridge Finder</h3>
+            <p>Find a connection path between two topics in your knowledge network.</p>
+        </div>
+    </div>
+
+    {% if topics|length >= 2 %}
+        <form method="POST" action="/bridge">
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="start_id">Starting Topic</label>
+                    <select name="start_id" id="start_id" required>
+                        {% for topic in topics %}
+                            <option value="{{ topic.id }}">{{ topic.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="end_id">Destination Topic</label>
+                    <select name="end_id" id="end_id" required>
+                        {% for topic in topics %}
+                            <option value="{{ topic.id }}"
+                                {% if loop.last %}selected{% endif %}>
+                                {{ topic.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Find Concept Bridge
+            </button>
+
+        </form>
+    {% else %}
+        <div class="empty-state">
+            <h3>More topics needed</h3>
+            <p>Create at least two topics to find a concept bridge.</p>
+            <a href="{{ url_for('topics') }}" class="primary-button">Create Topics</a>
+        </div>
+    {% endif %}
+
+    {% if bridge_path is defined %}
+        <div style="margin-top:25px;">
+            <h3>Bridge Result</h3>
+
+            {% if bridge_path %}
+                <div class="resource-actions">
+                    {% for item in bridge_path %}
+                        <span class="tag">{{ item.name }}</span>
+                        {% if not loop.last %}
+                            <span>→</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="margin-top:12px;">
+                    No connection path was found between these topics.
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

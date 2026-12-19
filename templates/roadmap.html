@@ -1,0 +1,139 @@
+
+{% extends "base.html" %}
+
+{% block title %}Learning Roadmap | KnowSpace{% endblock %}
+{% block page_heading %}Learning Roadmap{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>Plan What to Learn Next</h2>
+    <p>Follow learning dependencies and explore recommendations based on your saved resources.</p>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Learning Recommendations</h3>
+            <p>Suggested resources based on your current learning progress.</p>
+        </div>
+    </div>
+
+    {% if recommendations %}
+        <div class="resource-grid">
+            {% for item in recommendations %}
+                <div class="resource-card">
+                    <span class="resource-type">{{ item.topic }}</span>
+                    <h3>{{ item.resource.title }}</h3>
+                    <p>Recommendation score: {{ item.score }}</p>
+
+                    {% if item.reasons %}
+                        <p>{{ item.reasons|join(" · ") }}</p>
+                    {% endif %}
+
+                    <div class="resource-actions">
+                        <span class="status-badge learning">Recommended</span>
+
+                        {% if item.resource.url %}
+                            <a href="{{ item.resource.url }}" target="_blank" rel="noopener noreferrer" class="secondary-button">
+                                Open Resource
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No recommendations available</h3>
+            <p>Add resources and organise them into topics to generate learning suggestions.</p>
+            <a href="{{ url_for('add_resource') }}" class="primary-button">Add Resource</a>
+        </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Topic Dependencies</h3>
+            <p>Define which topic should be learned before another.</p>
+        </div>
+    </div>
+
+    <form method="POST" action="{{ url_for('roadmap') }}">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="prerequisite_id">Prerequisite Topic</label>
+                <select name="prerequisite_id" id="prerequisite_id" required>
+                    {% for topic in topics %}
+                        <option value="{{ topic.id }}">{{ topic.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="dependent_id">Topic to Learn After</label>
+                <select name="dependent_id" id="dependent_id" required>
+                    {% for topic in topics %}
+                        <option value="{{ topic.id }}">{{ topic.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="primary-button">
+            + Add Learning Dependency
+        </button>
+
+    </form>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Your Learning Path</h3>
+            <p>Existing prerequisite relationships.</p>
+        </div>
+    </div>
+
+    {% if dependencies %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Learn First</th>
+                        <th>Then Learn</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for dependency in dependencies %}
+                        <tr>
+                            <td>{{ dependency.prerequisite }}</td>
+                            <td>{{ dependency.dependent }}</td>
+                            <td>
+                                <form method="POST"
+                                      action="{{ url_for('delete_dependency', dependency_id=dependency.id) }}"
+                                      data-confirm="Remove this learning dependency?">
+                                    <button type="submit" class="danger-button">
+                                        Remove
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No learning dependencies yet</h3>
+            <p>Create relationships to organise your topics into a learning sequence.</p>
+        </div>
+    {% endif %}
+
+</section>
+
+{% endblock %}

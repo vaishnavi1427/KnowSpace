@@ -1,0 +1,111 @@
+
+{% extends "base.html" %}
+
+{% block title %}Revision Center | KnowSpace{% endblock %}
+{% block page_heading %}Revision Center{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>Keep Your Knowledge Fresh</h2>
+    <p>Revisit previously completed learning materials and maintain your revision history.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <p class="stat-label">Resources Due for Review</p>
+        <div class="stat-value">{{ forgotten|length }}</div>
+        <p class="stat-note">Resources not reviewed recently</p>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Completed Resources</p>
+        <div class="stat-value">{{ completed_count }}</div>
+        <p class="stat-note">Resources marked completed</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Revision Reminders</h3>
+            <p>Resources that may benefit from another review.</p>
+        </div>
+    </div>
+
+    {% if forgotten %}
+        <div class="resource-grid">
+            {% for item in forgotten %}
+                <div class="resource-card">
+                    <span class="status-badge learning">Review Suggested</span>
+
+                    <h3>{{ item.resource.title }}</h3>
+
+                    <p>{{ item.resource.resource_type }}</p>
+
+                    <p style="margin-top:8px;">
+                        Last reviewed {{ item.days_since_review }} days ago
+                    </p>
+
+                    <div class="resource-actions">
+                        <form method="POST"
+                              action="{{ url_for('review_resource', resource_id=item.resource.id) }}">
+                            <button type="submit" class="primary-button">
+                                Mark Reviewed
+                            </button>
+                        </form>
+
+                        {% if item.resource.url %}
+                            <a href="{{ item.resource.url }}" target="_blank" rel="noopener noreferrer" class="secondary-button">
+                                Open Resource
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No revision reminders</h3>
+            <p>There are currently no completed resources overdue for review.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Revision History</h3>
+            <p>Your previously reviewed learning resources.</p>
+        </div>
+    </div>
+
+    {% if history %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Resource</th>
+                        <th>Reviewed On</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in history %}
+                        <tr>
+                            <td>{{ item.resource.title }}</td>
+                            <td>{{ item.reviewed_at.strftime("%d %b %Y, %I:%M %p") }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No revision history yet</h3>
+            <p>Your revision activity will appear here after you review resources.</p>
+        </div>
+    {% endif %}
+</section>
+
+{% endblock %}

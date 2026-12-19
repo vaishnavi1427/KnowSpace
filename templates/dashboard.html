@@ -1,0 +1,165 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | KnowSpace{% endblock %}
+{% block page_heading %}Your Knowledge Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>Your learning, all connected.</h2>
+    <p>Track your resources, discover connections and decide what to learn next.</p>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <p class="stat-label">Total Resources</p>
+        <div class="stat-value">{{ total }}</div>
+        <p class="stat-note">Resources in your library</p>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Completed</p>
+        <div class="stat-value">{{ completed }}</div>
+        <p class="stat-note">Resources finished</p>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Currently Learning</p>
+        <div class="stat-value">{{ learning }}</div>
+        <p class="stat-note">Resources in progress</p>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Topics</p>
+        <div class="stat-value">{{ topic_count }}</div>
+        <p class="stat-note">Knowledge collections</p>
+    </div>
+
+</div>
+
+<div class="two-column">
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Recently Added</h3>
+                <p>Your latest saved learning resources</p>
+            </div>
+            <a href="{{ url_for('library') }}" class="secondary-button">View All</a>
+        </div>
+
+        {% if recent %}
+            {% for resource in recent %}
+                <div class="resource-card" style="margin-bottom:12px;">
+                    <span class="resource-type">{{ resource.resource_type }}</span>
+                    <h3>{{ resource.title }}</h3>
+                    <p>{{ resource.description or "No description added." }}</p>
+                    <div class="resource-actions">
+                        <span class="status-badge {{ resource.status|lower|replace(' ', '-') }}">
+                            {{ resource.status }}
+                        </span>
+                        {% if resource.url %}
+                            <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer" class="secondary-button">Open Resource</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h3>Your library is waiting</h3>
+                <p>Add your first learning resource to get started.</p>
+                <a href="{{ url_for('add_resource') }}" class="primary-button">Add Resource</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h3>Next Learning Steps</h3>
+                <p>Recommendations based on your learning library</p>
+            </div>
+            <a href="{{ url_for('roadmap') }}" class="secondary-button">Roadmap</a>
+        </div>
+
+        {% if recommendations %}
+            {% for item in recommendations %}
+                <div class="resource-card" style="margin-bottom:12px;">
+                    <span class="resource-type">{{ item.topic }}</span>
+                    <h3>{{ item.resource.title }}</h3>
+                    <p>Recommendation score: {{ item.score }}</p>
+                    {% if item.reasons %}
+                        <p>{{ item.reasons|join(" · ") }}</p>
+                    {% endif %}
+                    <div class="resource-actions">
+                        <span class="status-badge learning">Recommended</span>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h3>No recommendations yet</h3>
+                <p>Add topics and learning resources to receive suggestions.</p>
+            </div>
+        {% endif %}
+    </section>
+
+</div>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Revision Reminders</h3>
+            <p>Completed resources that may need another review</p>
+        </div>
+        <a href="{{ url_for('revision') }}" class="secondary-button">Revision Center</a>
+    </div>
+
+    {% if forgotten %}
+        <div class="resource-grid">
+            {% for item in forgotten %}
+                <div class="resource-card">
+                    <span class="status-badge learning">Review suggested</span>
+                    <h3>{{ item.resource.title }}</h3>
+                    <p>{{ item.days_since_review }} days since last review</p>
+                    <p>{{ item.resource.resource_type }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>You're up to date!</h3>
+            <p>No overdue revision reminders were found.</p>
+        </div>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Keep Building Your Knowledge</h3>
+            <p>Explore the main areas of KnowSpace</p>
+        </div>
+    </div>
+
+    <div class="resource-grid">
+        <a href="{{ url_for('topics') }}" class="resource-card">
+            <h3>Topics & Collections</h3>
+            <p>Organise resources into learning subjects.</p>
+        </a>
+
+        <a href="{{ url_for('knowledge_map') }}" class="resource-card">
+            <h3>Knowledge Map</h3>
+            <p>Explore relationships between your topics.</p>
+        </a>
+
+        <a href="{{ url_for('gaps') }}" class="resource-card">
+            <h3>Knowledge Gaps</h3>
+            <p>Identify empty and isolated topics.</p>
+        </a>
+    </div>
+</section>
+
+{% endblock %}

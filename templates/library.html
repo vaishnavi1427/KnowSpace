@@ -1,0 +1,141 @@
+
+{% extends "base.html" %}
+
+{% block title %}Resource Library | KnowSpace{% endblock %}
+{% block page_heading %}Resource Library{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>Your Learning Collection</h2>
+    <p>All your saved articles, videos, websites, notes and learning materials in one place.</p>
+</div>
+
+<div class="toolbar">
+    <input
+        type="text"
+        class="search-input"
+        placeholder="Search your resources..."
+        data-search="#resource-list"
+    >
+
+    <a href="{{ url_for('add_resource') }}" class="primary-button">
+        + Add Resource
+    </a>
+</div>
+
+<div class="panel">
+
+    <div class="panel-header">
+        <div>
+            <h3>All Resources</h3>
+            <p>{{ resources|length }} resources saved</p>
+        </div>
+    </div>
+
+    {% if resources %}
+
+    <div class="resource-grid" id="resource-list">
+
+        {% for resource in resources %}
+
+        <div class="resource-card" data-search-item>
+
+            <span class="resource-type">{{ resource.resource_type }}</span>
+
+            <h3>{{ resource.title }}</h3>
+
+            <p>{{ resource.description or "No description added." }}</p>
+
+            <div class="resource-actions">
+
+                <span class="status-badge {{ resource.status|lower|replace(' ', '-') }}">
+                    {{ resource.status }}
+                </span>
+
+                {% if resource.is_favourite %}
+                    <span class="tag">★ Favourite</span>
+                {% endif %}
+
+            </div>
+
+            {% if resource.topics %}
+                <div class="resource-actions">
+                    {% for topic in resource.topics %}
+                        <span class="tag">{{ topic.name }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if resource.tags %}
+                <div class="resource-actions">
+                    {% for tag in resource.tags %}
+                        <span class="tag">#{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="resource-actions">
+
+                {% if resource.url %}
+                    <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer" class="secondary-button">
+                        Open
+                    </a>
+                {% endif %}
+
+                <a href="{{ url_for('edit_resource', resource_id=resource.id) }}" class="secondary-button">
+                    Edit
+                </a>
+
+                <form method="POST" action="{{ url_for('toggle_favourite', resource_id=resource.id) }}">
+                    <button type="submit" class="secondary-button">
+                        {% if resource.is_favourite %}Unfavourite{% else %}★ Favourite{% endif %}
+                    </button>
+                </form>
+
+                <form method="POST" action="{{ url_for('update_resource_status', resource_id=resource.id) }}">
+                    <select name="status" class="filter-select" onchange="this.form.submit()">
+                        {% for status in ["To Learn", "Learning", "Completed"] %}
+                            <option value="{{ status }}" {% if resource.status == status %}selected{% endif %}>
+                                {{ status }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </form>
+
+                <form method="POST" action="{{ url_for('review_resource', resource_id=resource.id) }}">
+                    <button type="submit" class="secondary-button">
+                        Mark as Reviewed
+                    </button>
+                </form>
+
+                <form method="POST"
+                      action="{{ url_for('delete_resource', resource_id=resource.id) }}"
+                      data-confirm="Are you sure you want to delete this resource?">
+                    <button type="submit" class="danger-button">Delete</button>
+                </form>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>Your library is empty</h3>
+        <p>Start building your personal knowledge collection.</p>
+        <br>
+        <a href="{{ url_for('add_resource') }}" class="primary-button">
+            Add Your First Resource
+        </a>
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

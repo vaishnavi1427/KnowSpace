@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KnowSpace{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-layout">
+
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">K</div>
+                <div>
+                    <h2>KnowSpace</h2>
+                    <p>Personal Knowledge Hub</p>
+                </div>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-heading">WORKSPACE</p>
+
+                <a href="{{ url_for('dashboard') }}" class="nav-link">⌂ Dashboard</a>
+                <a href="{{ url_for('library') }}" class="nav-link">▤ Resource Library</a>
+                <a href="{{ url_for('topics') }}" class="nav-link">◈ Topics & Collections</a>
+                <a href="{{ url_for('knowledge_map') }}" class="nav-link">◎ Knowledge Map</a>
+            </div>
+
+            <div class="nav-section">
+                <p class="nav-heading">INTELLIGENCE</p>
+
+                <a href="{{ url_for('gaps') }}" class="nav-link">◇ Knowledge Gaps</a>
+                <a href="{{ url_for('roadmap') }}" class="nav-link">⇢ Learning Roadmap</a>
+                <a href="{{ url_for('revision') }}" class="nav-link">↻ Revision Center</a>
+                <a href="{{ url_for('analytics') }}" class="nav-link">▥ Analytics</a>
+            </div>
+
+            <div class="sidebar-bottom">
+                <a href="{{ url_for('settings') }}" class="nav-link">⚙ Settings</a>
+                <div class="sidebar-note">
+                    <span>✦</span>
+                    <p>Save what you learn.<br>Connect what you know.</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+
+            <header class="topbar">
+                <div>
+                    <p class="topbar-label">YOUR LEARNING WORKSPACE</p>
+                    <h3>{% block page_heading %}Knowledge Dashboard{% endblock %}</h3>
+                </div>
+
+                <a href="{{ url_for('add_resource') }}" class="primary-button">
+                    + Add Resource
+                </a>
+            </header>
+
+            <section class="page-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert {{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </section>
+
+        </main>
+
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+
+</body>
+</html>

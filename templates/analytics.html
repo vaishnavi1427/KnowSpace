@@ -1,0 +1,71 @@
+
+{% extends "base.html" %}
+
+{% block title %}Learning Analytics | KnowSpace{% endblock %}
+{% block page_heading %}Learning Analytics{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>Understand Your Learning Progress</h2>
+    <p>Track your learning progress and knowledge growth.</p>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <p class="stat-label">Total Resources</p>
+        <div class="stat-value">{{ total }}</div>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Completed</p>
+        <div class="stat-value">{{ completed }}</div>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Currently Learning</p>
+        <div class="stat-value">{{ learning }}</div>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Topics</p>
+        <div class="stat-value">{{ topic_count }}</div>
+    </div>
+
+</div>
+
+<section class="panel">
+    <h3>Learning Progress</h3>
+
+    {% if total > 0 %}
+        <p>
+            You have completed {{ completed }} out of {{ total }} resources.
+        </p>
+
+        <p>
+            Completion rate:
+            <strong>{{ ((completed * 100) / total)|round(1) }}%</strong>
+        </p>
+    {% else %}
+        <p>Add learning resources to start tracking your progress.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h3>Resource Status Breakdown</h3>
+
+    <p>To Learn: <strong>{{ pending }}</strong></p>
+    <p>Currently Learning: <strong>{{ learning }}</strong></p>
+    <p>Completed: <strong>{{ completed }}</strong></p>
+</section>
+
+<section class="panel">
+    <h3>Knowledge Growth</h3>
+    <p>
+        You currently have {{ topic_count }} topics and
+        {{ total }} saved resources in your knowledge library.
+    </p>
+</section>
+
+{% endblock %}

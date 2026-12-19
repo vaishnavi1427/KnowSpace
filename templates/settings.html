@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+
+{% block title %}Settings | KnowSpace{% endblock %}
+{% block page_heading %}Settings{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>Workspace Settings</h2>
+    <p>Manage your KnowSpace workspace preferences.</p>
+</div>
+
+<div class="panel">
+    <h3>About KnowSpace</h3>
+    <p>KnowSpace helps you save learning resources, connect related topics, identify knowledge gaps and plan what to learn next.</p>
+</div>
+
+<div class="panel">
+    <h3>Learning Features</h3>
+
+    <div class="settings-item">
+        <div>
+            <strong>Resource Library</strong>
+            <p>Organise articles, videos, notes and websites.</p>
+        </div>
+        <span class="status-badge">Enabled</span>
+    </div>
+
+    <div class="settings-item">
+        <div>
+            <strong>Knowledge Map</strong>
+            <p>Explore connections between your topics.</p>
+        </div>
+        <span class="status-badge">Enabled</span>
+    </div>
+
+    <div class="settings-item">
+        <div>
+            <strong>Revision Tracking</strong>
+            <p>Track reviewed resources and learning progress.</p>
+        </div>
+        <span class="status-badge">Enabled</span>
+    </div>
+</div>
+
+<div class="panel">
+    <h3>Application Information</h3>
+    <p><strong>Application:</strong> KnowSpace</p>
+    <p><strong>Version:</strong> 1.0</p>
+    <p><strong>Technology:</strong> Python, Flask, SQLite, HTML, CSS and JavaScript</p>
+</div>
+
+{% endblock %}

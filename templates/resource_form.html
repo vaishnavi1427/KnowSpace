@@ -1,0 +1,122 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ "Edit Resource" if resource else "Add Resource" }} | KnowSpace{% endblock %}
+
+{% block page_heading %}{{ "Edit Resource" if resource else "Add New Resource" }}{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>{{ "Update your resource" if resource else "Save something worth learning." }}</h2>
+    <p>Add articles, videos, websites, notes and other learning materials to your knowledge library.</p>
+</div>
+
+<div class="panel form-panel">
+
+    <form method="POST">
+
+        <div class="form-group">
+            <label for="title">Resource Title *</label>
+            <input
+                type="text"
+                id="title"
+                name="title"
+                placeholder="Example: Python Programming Fundamentals"
+                value="{{ resource.title if resource else '' }}"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="url">Resource URL</label>
+            <input
+                type="url"
+                id="url"
+                name="url"
+                placeholder="https://example.com"
+                value="{{ resource.url if resource else '' }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description / Learning Notes</label>
+            <textarea
+                id="description"
+                name="description"
+                placeholder="What is this resource about? What do you want to learn from it?"
+            >{{ resource.description if resource else '' }}</textarea>
+        </div>
+
+        <div class="form-row">
+
+            <div class="form-group">
+                <label for="resource_type">Resource Type</label>
+                <select id="resource_type" name="resource_type">
+                    {% for type in ["Article", "Video", "Website", "PDF", "Book", "Course", "Notes", "Other"] %}
+                        <option value="{{ type }}"
+                            {% if resource and resource.resource_type == type %}selected
+                            {% elif not resource and type == "Article" %}selected
+                            {% endif %}>
+                            {{ type }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="status">Learning Status</label>
+                <select id="status" name="status">
+                    {% for status in ["To Learn", "Learning", "Completed"] %}
+                        <option value="{{ status }}"
+                            {% if resource and resource.status == status %}selected
+                            {% elif not resource and status == "To Learn" %}selected
+                            {% endif %}>
+                            {{ status }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label for="topics">Topics</label>
+            <select id="topics" name="topics" multiple size="5">
+                {% for topic in topics %}
+                    <option value="{{ topic.id }}"
+                        {% if resource and topic in resource.topics %}selected{% endif %}>
+                        {{ topic.name }}
+                    </option>
+                {% endfor %}
+            </select>
+            <p class="stat-note">Hold Ctrl to select multiple topics.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="tags">Tags</label>
+            <input
+                type="text"
+                id="tags"
+                name="tags"
+                placeholder="python, programming, beginner"
+                value="{{ resource.tags|map(attribute='name')|join(', ') if resource else '' }}"
+            >
+            <p class="stat-note">Separate tags using commas.</p>
+        </div>
+
+        <div class="resource-actions">
+            <button type="submit" class="primary-button">
+                {{ "Save Changes" if resource else "Add to Knowledge Library" }}
+            </button>
+
+            <a href="{{ url_for('library') }}" class="secondary-button">
+                Cancel
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,149 @@
+
+{% extends "base.html" %}
+
+{% block title %}Knowledge Map | KnowSpace{% endblock %}
+{% block page_heading %}Knowledge Connection Map{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h2>See How Your Knowledge Connects</h2>
+    <p>Explore relationships between topics based on shared resources, tags and explicit connections.</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <p class="stat-label">Total Topics</p>
+        <div class="stat-value">{{ topics|length }}</div>
+        <p class="stat-note">Topics in your knowledge space</p>
+    </div>
+
+    <div class="stat-card">
+        <p class="stat-label">Connections</p>
+        <div class="stat-value">{{ connections|length }}</div>
+        <p class="stat-note">Detected topic relationships</p>
+    </div>
+</div>
+
+<section class="panel">
+    <h3>Create a Topic Connection</h3>
+    <p>Connect two topics to describe how one area of knowledge relates to another.</p>
+
+    {% if topics|length >= 2 %}
+    <form method="POST" action="{{ url_for('add_connection') }}">
+
+        <div class="form-group">
+            <label for="source_id">Source Topic</label>
+            <select name="source_id" id="source_id" required>
+                {% for topic in topics %}
+                <option value="{{ topic.id }}">{{ topic.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="target_id">Related Topic</label>
+            <select name="target_id" id="target_id" required>
+                {% for topic in topics %}
+                <option value="{{ topic.id }}" {% if loop.index == 2 %}selected{% endif %}>
+                    {{ topic.name }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="relationship_type">Relationship Type</label>
+            <select name="relationship_type" id="relationship_type">
+                <option value="Related">Related</option>
+                <option value="Prerequisite">Prerequisite</option>
+                <option value="Builds Upon">Builds Upon</option>
+                <option value="Similar Concepts">Similar Concepts</option>
+            </select>
+        </div>
+
+        <button type="submit" class="primary-button">
+            + Create Connection
+        </button>
+    </form>
+    {% else %}
+        <p>Create at least two topics to connect them.</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Your Knowledge Network</h3>
+            <p>Each node represents a topic. Lines represent detected connections.</p>
+        </div>
+    </div>
+
+    <div id="knowledge-map" style="width:100%; min-height:420px; overflow:hidden;">
+        <div class="empty-state">
+            <h3>Loading knowledge map...</h3>
+        </div>
+    </div>
+
+    <div class="resource-actions">
+        <span class="tag">● Topic</span>
+        <span class="tag">— Connection</span>
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-header">
+        <div>
+            <h3>Connection Details</h3>
+            <p>Understand which topics are related and how strongly.</p>
+        </div>
+    </div>
+
+    {% if connections %}
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Topic One</th>
+                    <th>Topic Two</th>
+                    <th>Strength</th>
+                    <th>Relationship</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for connection in connections %}
+                <tr>
+                    <td>{{ connection.source_name }}</td>
+                    <td>{{ connection.target_name }}</td>
+                    <td>{{ connection.strength }}%</td>
+                    <td>
+                        <span class="status-badge">{{ connection.label }}</span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No connections detected yet</h3>
+        <p>Create a topic connection to start building your knowledge network.</p>
+    </div>
+    {% endif %}
+</section>
+
+<script id="knowledge-map-data" type="application/json">
+{
+    "topics": [
+        {% for topic in topics %}
+        {
+            "id": {{ topic.id|tojson }},
+            "name": {{ topic.name|tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ],
+    "connections": {{ connections|tojson }}
+}
+</script>
+
+{% endblock %}
